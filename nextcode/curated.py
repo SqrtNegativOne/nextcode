@@ -1,0 +1,332 @@
+"""Curated LeetCode problem lists: Blind 75, NeetCode 150, Grind 75.
+
+Each set contains problem slugs that are in the respective list.
+The PROBLEM_META dict maps slug -> {topics, difficulty} for problems
+that appear in *any* curated list, used for the recency topic signal.
+"""
+
+from __future__ import annotations
+
+# ---------------------------------------------------------------------------
+# Blind 75
+# ---------------------------------------------------------------------------
+
+BLIND_75: frozenset[str] = frozenset(
+    [
+        # Array
+        "two-sum",
+        "best-time-to-buy-and-sell-stock",
+        "contains-duplicate",
+        "product-of-array-except-self",
+        "maximum-subarray",
+        "maximum-product-subarray",
+        "find-minimum-in-rotated-sorted-array",
+        "search-in-rotated-sorted-array",
+        "3sum",
+        "container-with-most-water",
+        # Binary / Bit Manipulation
+        "sum-of-two-integers",
+        "number-of-1-bits",
+        "counting-bits",
+        "missing-number",
+        "reverse-bits",
+        # Dynamic Programming
+        "climbing-stairs",
+        "coin-change",
+        "longest-increasing-subsequence",
+        "longest-common-subsequence",
+        "word-break",
+        "combination-sum-iv",
+        "house-robber",
+        "house-robber-ii",
+        "decode-ways",
+        "unique-paths",
+        "jump-game",
+        # Graph
+        "clone-graph",
+        "course-schedule",
+        "pacific-atlantic-water-flow",
+        "number-of-islands",
+        "longest-consecutive-sequence",
+        "alien-dictionary",
+        "graph-valid-tree",
+        "number-of-connected-components-in-an-undirected-graph",
+        # Interval
+        "insert-interval",
+        "merge-intervals",
+        "non-overlapping-intervals",
+        "meeting-rooms",
+        "meeting-rooms-ii",
+        # Linked List
+        "reverse-linked-list",
+        "linked-list-cycle",
+        "merge-two-sorted-lists",
+        "merge-k-sorted-lists",
+        "remove-nth-node-from-end-of-list",
+        "reorder-list",
+        # Matrix
+        "set-matrix-zeroes",
+        "spiral-matrix",
+        "rotate-image",
+        "word-search",
+        # String
+        "longest-substring-without-repeating-characters",
+        "longest-repeating-character-replacement",
+        "minimum-window-substring",
+        "valid-anagram",
+        "group-anagrams",
+        "valid-parentheses",
+        "valid-palindrome",
+        "longest-palindromic-substring",
+        "palindromic-substrings",
+        "encode-and-decode-strings",
+        # Tree
+        "maximum-depth-of-binary-tree",
+        "same-tree",
+        "invert-binary-tree",
+        "binary-tree-maximum-path-sum",
+        "binary-tree-level-order-traversal",
+        "serialize-and-deserialize-binary-tree",
+        "subtree-of-another-tree",
+        "construct-binary-tree-from-preorder-and-inorder-traversal",
+        "validate-binary-search-tree",
+        "kth-smallest-element-in-a-bst",
+        "lowest-common-ancestor-of-a-binary-search-tree",
+        "implement-trie-prefix-tree",
+        # Heap
+        "find-median-from-data-stream",
+        # Trie / Backtracking
+        "design-add-and-search-words-data-structure",
+        "word-search-ii",
+    ]
+)
+
+# ---------------------------------------------------------------------------
+# NeetCode 150 (superset of Blind 75 with additional problems)
+# ---------------------------------------------------------------------------
+
+NEETCODE_150: frozenset[str] = frozenset(
+    [
+        # All Blind 75
+        *BLIND_75,
+        # Arrays & Hashing (extras)
+        "top-k-frequent-elements",
+        "valid-sudoku",
+        # Two Pointers (extras)
+        "two-sum-ii-input-array-is-sorted",
+        "trapping-rain-water",
+        # Sliding Window (extras)
+        "permutation-in-string",
+        "sliding-window-maximum",
+        # Stack (extras)
+        "min-stack",
+        "evaluate-reverse-polish-notation",
+        "generate-parentheses",
+        "daily-temperatures",
+        "car-fleet",
+        "largest-rectangle-in-histogram",
+        # Binary Search (extras)
+        "binary-search",
+        "search-a-2d-matrix",
+        "koko-eating-bananas",
+        "time-based-key-value-store",
+        "median-of-two-sorted-arrays",
+        # Linked List (extras)
+        "copy-list-with-random-pointer",
+        "add-two-numbers",
+        "find-the-duplicate-number",
+        "lru-cache",
+        "reverse-nodes-in-k-group",
+        # Trees (extras)
+        "diameter-of-binary-tree",
+        "balanced-binary-tree",
+        "binary-tree-right-side-view",
+        "count-good-nodes-in-binary-tree",
+        "lowest-common-ancestor-of-a-binary-tree",
+        # Heap / Priority Queue (extras)
+        "kth-largest-element-in-a-stream",
+        "last-stone-weight",
+        "k-closest-points-to-origin",
+        "kth-largest-element-in-an-array",
+        "task-scheduler",
+        "design-twitter",
+        # Backtracking (extras)
+        "subsets",
+        "combination-sum",
+        "permutations",
+        "subsets-ii",
+        "combination-sum-ii",
+        "palindrome-partitioning",
+        "letter-combinations-of-a-phone-number",
+        "n-queens",
+        # Graphs (extras)
+        "max-area-of-island",
+        "surrounded-regions",
+        "rotting-oranges",
+        "walls-and-gates",
+        "course-schedule-ii",
+        "redundant-connection",
+        "word-ladder",
+        # Advanced Graphs
+        "reconstruct-itinerary",
+        "min-cost-to-connect-all-points",
+        "network-delay-time",
+        "swim-in-rising-water",
+        "cheapest-flights-within-k-stops",
+        # DP 1D (extras)
+        "min-cost-climbing-stairs",
+        "partition-equal-subset-sum",
+        # DP 2D (extras)
+        "best-time-to-buy-and-sell-stock-with-cooldown",
+        "coin-change-ii",
+        "target-sum",
+        "interleaving-string",
+        "longest-increasing-path-in-a-matrix",
+        "distinct-subsequences",
+        "edit-distance",
+        "burst-balloons",
+        "regular-expression-matching",
+        # Greedy (extras)
+        "jump-game-ii",
+        "gas-station",
+        "hand-of-straights",
+        "merge-triplets-to-form-target-triplet",
+        "partition-labels",
+        "valid-parenthesis-string",
+        # Intervals (extras)
+        "minimum-interval-to-include-each-query",
+        # Math & Geometry
+        "happy-number",
+        "plus-one",
+        "pow-x-n",
+        "multiply-strings",
+        "detect-squares",
+        # Bit Manipulation (extras)
+        "single-number",
+        "reverse-integer",
+    ]
+)
+
+# ---------------------------------------------------------------------------
+# Grind 75
+# ---------------------------------------------------------------------------
+
+GRIND_75: frozenset[str] = frozenset(
+    [
+        # Week 1
+        "two-sum",
+        "valid-parentheses",
+        "merge-two-sorted-lists",
+        "best-time-to-buy-and-sell-stock",
+        "valid-palindrome",
+        "invert-binary-tree",
+        "valid-anagram",
+        "binary-search",
+        "flood-fill",
+        "lowest-common-ancestor-of-a-binary-search-tree",
+        "balanced-binary-tree",
+        "linked-list-cycle",
+        "implement-queue-using-stacks",
+        # Week 2
+        "first-bad-version",
+        "ransom-note",
+        "climbing-stairs",
+        "longest-palindrome",
+        "reverse-linked-list",
+        "majority-element",
+        "add-binary",
+        "diameter-of-binary-tree",
+        "middle-of-the-linked-list",
+        "maximum-depth-of-binary-tree",
+        "contains-duplicate",
+        "maximum-subarray",
+        # Week 3
+        "insert-interval",
+        "01-matrix",
+        "k-closest-points-to-origin",
+        "longest-substring-without-repeating-characters",
+        "3sum",
+        "binary-tree-level-order-traversal",
+        "clone-graph",
+        "evaluate-reverse-polish-notation",
+        # Week 4
+        "course-schedule",
+        "implement-trie-prefix-tree",
+        "coin-change",
+        "product-of-array-except-self",
+        "min-stack",
+        "validate-binary-search-tree",
+        "number-of-islands",
+        "rotting-oranges",
+        # Week 5
+        "search-in-rotated-sorted-array",
+        "combination-sum",
+        "permutations",
+        "merge-intervals",
+        "lowest-common-ancestor-of-a-binary-tree",
+        "time-based-key-value-store",
+        "accounts-merge",
+        "sort-colors",
+        # Week 6
+        "word-break",
+        "partition-equal-subset-sum",
+        "string-to-integer-atoi",
+        "spiral-matrix",
+        "subsets",
+        "binary-tree-right-side-view",
+        "longest-palindromic-substring",
+        "unique-paths",
+        "construct-binary-tree-from-preorder-and-inorder-traversal",
+        # Week 7
+        "container-with-most-water",
+        "letter-combinations-of-a-phone-number",
+        "word-search",
+        "find-all-anagrams-in-a-string",
+        "minimum-height-trees",
+        "task-scheduler",
+        "lru-cache",
+        # Week 8
+        "kth-smallest-element-in-a-bst",
+        "minimum-window-substring",
+        "serialize-and-deserialize-binary-tree",
+        "trapping-rain-water",
+        "find-median-from-data-stream",
+        "word-ladder",
+        "basic-calculator",
+        "maximum-profit-in-job-scheduling",
+        "merge-k-sorted-lists",
+        "largest-rectangle-in-histogram",
+    ]
+)
+
+# ---------------------------------------------------------------------------
+# Unified lookup: which lists is each slug in?
+# ---------------------------------------------------------------------------
+
+
+def get_curated_score(slug: str) -> int:
+    """Return bonus points for a problem based on curated list membership."""
+    score = 0
+    if slug in BLIND_75:
+        score += 30
+    if slug in NEETCODE_150:
+        score += 20
+    if slug in GRIND_75:
+        score += 10
+    return score
+
+
+def is_in_any_curated(slug: str) -> bool:
+    return slug in BLIND_75 or slug in NEETCODE_150 or slug in GRIND_75
+
+
+def curated_list_names(slug: str) -> list[str]:
+    """Return list of curated list names this problem belongs to."""
+    names = []
+    if slug in BLIND_75:
+        names.append("Blind 75")
+    if slug in NEETCODE_150:
+        names.append("NeetCode 150")
+    if slug in GRIND_75:
+        names.append("Grind 75")
+    return names
