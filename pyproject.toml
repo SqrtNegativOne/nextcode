@@ -14,4 +14,4 @@ dependencies = [
 ]
 
 [project.scripts]
-leetflash = "leetflash.main:app"
+leetflash = "nextcode.main:main"

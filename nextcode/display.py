@@ -134,6 +134,7 @@ def show_recommendation(
     weakness_topic: WeaknessTopic,
     username: str,
     all_weaknesses: list[WeaknessTopic],
+    rank: int = 1,
 ) -> None:
     slug = problem["titleSlug"]
     title = problem.get("title", slug)
@@ -164,9 +165,14 @@ def show_recommendation(
     ]
 
     content = "\n".join(lines)
+    title = (
+        "[bold green]Recommended Next Problem[/]"
+        if rank == 1
+        else f"[bold green]Recommendation #{rank}[/]"
+    )
     panel = Panel(
         Text.from_markup(content),
-        title="[bold green]Recommended Next Problem[/]",
+        title=title,
         border_style="green",
         box=box.HEAVY,
         padding=(0, 0),
