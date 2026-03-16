@@ -8,6 +8,7 @@ Usage:
 from __future__ import annotations
 
 import json as _json
+import webbrowser
 from contextlib import nullcontext
 from typing import Optional
 
@@ -285,6 +286,13 @@ def recommend(
     else:
         for i, (problem, wt, _score) in enumerate(ranked, 1):
             show_recommendation(problem, wt, username, weaknesses, rank=i)
+
+        # Open the top recommendation in the default browser and wait.
+        top_slug = ranked[0][0]["titleSlug"]
+        top_url = f"https://leetcode.com/problems/{top_slug}"
+        webbrowser.open(top_url)
+        console.print("\n[dim]Press [bold]Enter[/] to exit…[/]", end="")
+        input()
 
     # Persist the recommendations to history so they aren't repeated.
     _cache.add_recommendations(username, [p["titleSlug"] for p, _, _ in ranked])
