@@ -10,7 +10,7 @@ import math
 import time
 from dataclasses import dataclass, field
 
-from .curated import PROBLEM_TOPICS
+from .curated import PROBLEM_DIFFICULTIES, PROBLEM_TOPICS
 
 # ---------------------------------------------------------------------------
 # Topic importance weights — higher = more interview-relevant
@@ -85,6 +85,49 @@ GOAL_MULTIPLIERS: dict[str, dict[str, float]] = {
         "greedy":         1.2,
     },
 }
+
+
+def _compute_topic_importance_factors() -> dict[str, float]:
+    """Compute a per-topic importance multiplier based on frequency and difficulty.
+
+    Frequency = number of curated problems in the topic (more problems → more
+    interview-relevant).  Ease score = fraction of Easy problems in the topic
+    (easier topics appear more often in interviews and are more accessible).
+
+    Both are normalized so the average topic gets a multiplier of 1.0 — topics
+    that are more frequent AND easier than average get > 1.0, rarer or harder
+    topics get < 1.0.
+    """
+    _DIFF_EASE = {"EASY": 1.0, "MEDIUM": 0.5, "HARD": 0.0}
+
+    counts: dict[str, dict[str, int]] = {
+        slug: {"total": 0, "ease_sum": 0} for slug in TOPIC_WEIGHTS
+    }
+    for prob_slug, topic in PROBLEM_TOPICS.items():
+        if topic not in counts:
+            continue
+        diff = PROBLEM_DIFFICULTIES.get(prob_slug, "MEDIUM")
+        counts[topic]["total"] += 1
+        counts[topic]["ease_sum"] += _DIFF_EASE[diff]
+
+    max_total = max((c["total"] for c in counts.values()), default=1) or 1
+
+    raw: dict[str, float] = {}
+    for topic, c in counts.items():
+        total = c["total"] or 1
+        freq_score = c["total"] / max_total          # 0.0 → 1.0
+        ease_score = c["ease_sum"] / total            # 0.0 (all Hard) → 1.0 (all Easy)
+        # Combine: frequent + easy → higher importance.
+        # Floor at 0.1 so topics absent from curated lists still get some weight.
+        raw[topic] = max(freq_score * (1.0 + ease_score), 0.1)
+
+    # Normalize around 1.0 so existing TOPIC_WEIGHTS stay in the same ballpark
+    mean = sum(raw.values()) / len(raw) if raw else 1.0
+    return {topic: v / mean for topic, v in raw.items()}
+
+
+# Pre-computed once at import time (PROBLEM_TOPICS / PROBLEM_DIFFICULTIES are static)
+_TOPIC_IMPORTANCE_FACTORS: dict[str, float] = _compute_topic_importance_factors()
 
 
 def _normalize_slug(slug: str) -> str:
@@ -264,7 +307,8 @@ def score_weaknesses(
         days_away = recency.get(slug, 999)
         recency_penalty = 1.0 + 0.3 * (1.0 - math.exp(-days_away / 14.0))
 
-        effective_weight = base_weight * goal_mults.get(slug, 1.0)
+        importance_factor = _TOPIC_IMPORTANCE_FACTORS.get(slug, 1.0)
+        effective_weight = base_weight * goal_mults.get(slug, 1.0) * importance_factor
         weakness_score = effective_weight * (1.0 - normalized_skill) * recency_penalty
 
         # Difficulty recommendation
