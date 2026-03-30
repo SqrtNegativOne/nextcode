@@ -41,10 +41,8 @@ nextcode <username> --clear-history   # stop avoiding previously recommended pro
 
 ## How it works
 
-### 1 — Fetch
 Pulls your topic solve counts and recent submissions from LeetCode's public GraphQL API. No login or API key needed. Results are cached in `~/.nextcode/cache.json` (1-hour TTL) so repeat runs are instant.
 
-### 2 — Weakness scoring
 Each topic gets a **weakness score**:
 
 ```
@@ -55,10 +53,8 @@ weakness = effective_weight × (1 − normalized_skill) × recency_penalty
 - **normalized_skill** — your skill in this topic divided by a *proportional* expected baseline (high-weight topics have a higher bar than low-weight ones)
 - **recency_penalty** — `1.0 + 0.3 × (1 − e^(−days/14))`: smooth exponential decay; solving a topic recently reduces its priority, never doing it gives the full 1.3× penalty
 
-### 3 — Candidate selection
 Queries LeetCode for problems in your top weak topic(s) at your recommended difficulty. Candidates are scored by curated list membership (+30 Blind 75, +20 NeetCode 150, +10 Grind 75). Already-solved and previously-recommended problems are heavily penalised.
 
-### 4 — Recommend
 Displays the top-N candidates with a plain-English explanation of why each was chosen.
 
 ## Goal modes

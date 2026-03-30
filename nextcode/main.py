@@ -20,6 +20,7 @@ from .analysis import GOAL_MULTIPLIERS, TOPIC_WEIGHTS, WeaknessTopic, parse_user
 from .api import (
     LeetCodeAPIError,
     ProfileNotFoundError,
+    fetch_all_solved_slugs,
     fetch_candidate_problems,
     fetch_recent_submissions,
     fetch_user_stats,
@@ -74,6 +75,8 @@ def recommend(
     json_output: bool = typer.Option(False, "--json", help="Output results as JSON (suppresses Rich panels)"),
     no_cache: bool = typer.Option(False, "--no-cache", help="Bypass cache and fetch fresh data from LeetCode"),
     clear_history: bool = typer.Option(False, "--clear-history", help="Clear recommendation history for this user"),
+    mark_solved: Optional[list[str]] = typer.Option(None, "--mark-solved", "-s", help="Mark slug(s) as solved before recommending (can repeat)"),
+    session: Optional[str] = typer.Option(None, "--session", help="LeetCode session cookie (LEETCODE_SESSION) — stored and reused automatically"),
     verbose: bool = typer.Option(False, "--verbose", "-v", help="Show candidate scores and full weakness table"),
 ) -> None:
     """Analyse @username's LeetCode profile and recommend the best next problem(s)."""
@@ -100,6 +103,12 @@ def recommend(
         if not json_output:
             console.print(f"[green]Recommendation history cleared for @{username}.[/]")
 
+    if mark_solved:
+        _cache.add_solved_slugs(username, set(mark_solved))
+        if not json_output:
+            for slug in mark_solved:
+                console.print(f"[green]Marked as solved: {slug}[/]")
+
     difficulty = difficulty.upper() if difficulty else None
 
     # ------------------------------------------------------------------
@@ -124,10 +133,28 @@ def recommend(
             recent_subs = fetch_recent_submissions(username, limit=50)
             _cache.set_recent_subs(username, recent_subs)
 
-    # Accumulate solved slugs across runs — grows more accurate over time.
-    new_slugs = {s["titleSlug"] for s in recent_subs}
-    _cache.add_solved_slugs(username, new_slugs)
-    solved_slugs = _cache.get_accumulated_solved(username)
+    # Resolve session cookie: flag > stored > none.
+    session_cookie = session or _cache.get_session_cookie(username)
+    if session:
+        _cache.set_session_cookie(username, session)
+        if not json_output:
+            console.print("[green]Session cookie saved — will be reused automatically.[/]")
+
+    # Build solved-slugs set. With a session cookie we can fetch the complete
+    # list in one shot; otherwise we fall back to the rolling accumulator.
+    if session_cookie:
+        with _status("[cyan]Fetching your full solved list…[/]", json_output):
+            try:
+                solved_slugs = fetch_all_solved_slugs(session_cookie)
+                _cache.add_solved_slugs(username, solved_slugs)  # keep accumulator warm
+            except LeetCodeAPIError as e:
+                if not json_output:
+                    console.print(f"[yellow]Could not fetch full solved list ({e}); falling back to recent history.[/]")
+                solved_slugs = _cache.get_accumulated_solved(username)
+    else:
+        new_slugs = {s["titleSlug"] for s in recent_subs}
+        _cache.add_solved_slugs(username, new_slugs)
+        solved_slugs = _cache.get_accumulated_solved(username)
 
     # Recommendation history — penalise previously recommended problems.
     history_slugs = set(_cache.get_recommendation_history(username))

@@ -164,6 +164,9 @@ def show_recommendation(
         f"  [dim italic]{why}[/]",
     ]
 
+    lines.append(
+        f"  [dim]Already solved this? nextcode {username} --mark-solved {slug}[/]"
+    )
     content = "\n".join(lines)
     title = (
         "[bold green]Recommended Next Problem[/]"
@@ -190,7 +193,10 @@ def _build_why(
     )
 
     # Explain the topic weakness
-    if topic.easy_solved == 0:
+    # Use total count (not just easy_solved) — some topics like DP only appear
+    # in LeetCode's Hard tier, so easy_solved is 0 even for experienced users.
+    total_solved = topic.easy_solved + topic.medium_solved + topic.hard_solved
+    if total_solved == 0:
         topic_reason = f"{topic.display_name} is untouched — start with Easy."
     elif topic.medium_solved < topic.easy_solved * 0.4:
         topic_reason = (

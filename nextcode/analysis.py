@@ -312,7 +312,10 @@ def score_weaknesses(
         weakness_score = effective_weight * (1.0 - normalized_skill) * recency_penalty
 
         # Difficulty recommendation
-        if stats.easy_solved == 0:
+        # Use total_solved (not easy_solved) as the "untouched" check — some topics
+        # (e.g. dynamic-programming) only appear in the Advanced tier of LeetCode's
+        # tagProblemCounts, so easy_solved is always 0 even for experienced users.
+        if stats.total_solved == 0:
             rec_difficulty = "EASY"
         elif stats.medium_solved < stats.easy_solved * 0.4:
             rec_difficulty = "MEDIUM"

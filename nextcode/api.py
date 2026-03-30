@@ -169,3 +169,37 @@ def fetch_recent_submissions(username: str, limit: int = 20) -> list[dict]:
     except LeetCodeAPIError:
         return []
     return data.get("recentAcSubmissionList") or []
+
+
+# ---------------------------------------------------------------------------
+# Query 4 — full solved list (requires LEETCODE_SESSION cookie)
+# ---------------------------------------------------------------------------
+
+def fetch_all_solved_slugs(session_cookie: str) -> set[str]:
+    """Return the set of all accepted problem slugs for the authenticated user.
+
+    Uses the /api/problems/all/ REST endpoint — one GET request that returns
+    every problem with a per-user 'status' field ('ac' = accepted).
+    Requires the LEETCODE_SESSION cookie from the user's browser.
+    """
+    try:
+        resp = httpx.get(
+            "https://leetcode.com/api/problems/all/",
+            headers={
+                **HEADERS,
+                "Cookie": f"LEETCODE_SESSION={session_cookie}",
+            },
+            timeout=30,
+        )
+        resp.raise_for_status()
+    except httpx.TimeoutException:
+        raise LeetCodeAPIError("Timed out fetching solved list.")
+    except httpx.HTTPStatusError as e:
+        raise LeetCodeAPIError(f"HTTP {e.response.status_code} fetching solved list.")
+
+    data = resp.json()
+    return {
+        q["stat"]["question__title_slug"]
+        for q in data.get("stat_status_pairs", [])
+        if q.get("status") == "ac"
+    }

@@ -127,3 +127,18 @@ def clear_history(username: str) -> None:
     cache = _load()
     cache.setdefault("recommendation_history", {}).pop(username, None)
     _save(cache)
+
+
+# ---------------------------------------------------------------------------
+# Session cookie
+# ---------------------------------------------------------------------------
+# Stored once so the user doesn't have to pass --session on every run.
+
+def get_session_cookie(username: str) -> str | None:
+    return _load().get("session_cookies", {}).get(username)
+
+
+def set_session_cookie(username: str, cookie: str) -> None:
+    cache = _load()
+    cache.setdefault("session_cookies", {})[username] = cookie
+    _save(cache)
