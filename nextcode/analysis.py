@@ -12,6 +12,9 @@ from dataclasses import dataclass, field
 
 from .curated import PROBLEM_DIFFICULTIES, PROBLEM_TOPICS
 
+# Difficulty tier name used in TopicStats attributes
+_DIFF_TO_ATTR: dict[str, str] = {"EASY": "easy_solved", "MEDIUM": "medium_solved", "HARD": "hard_solved"}
+
 # ---------------------------------------------------------------------------
 # Topic importance weights — higher = more interview-relevant
 # ---------------------------------------------------------------------------
@@ -235,6 +238,35 @@ def parse_user_profile(raw_user: dict) -> UserProfile:
             profile.topic_stats[slug] = TopicStats(slug=slug)
 
     return profile
+
+
+def augment_profile_from_solved(profile: UserProfile, solved_slugs: set[str]) -> None:
+    """Patch topic stats using curated slug→topic+difficulty mappings.
+
+    tagProblemCounts omits DP at Easy/Medium tiers (and has other gaps).
+    When we have the full solved list we can compute accurate per-topic counts
+    directly and take the max against whatever the API returned, so we never
+    regress topics that ARE counted correctly.
+
+    Mutates profile.topic_stats in-place.
+    """
+    curated_counts: dict[str, dict[str, int]] = {slug: {"easy_solved": 0, "medium_solved": 0, "hard_solved": 0} for slug in TOPIC_WEIGHTS}
+
+    for prob_slug in solved_slugs:
+        topic = PROBLEM_TOPICS.get(prob_slug)
+        if topic not in curated_counts:
+            continue
+        diff = PROBLEM_DIFFICULTIES.get(prob_slug, "MEDIUM").upper()
+        attr = _DIFF_TO_ATTR.get(diff)
+        if attr:
+            curated_counts[topic][attr] += 1
+
+    for topic, counts in curated_counts.items():
+        stats = profile.topic_stats.setdefault(topic, TopicStats(slug=topic))
+        # Take max so API data and curated data are merged without regression.
+        stats.easy_solved   = max(stats.easy_solved,   counts["easy_solved"])
+        stats.medium_solved = max(stats.medium_solved, counts["medium_solved"])
+        stats.hard_solved   = max(stats.hard_solved,   counts["hard_solved"])
 
 
 # ---------------------------------------------------------------------------

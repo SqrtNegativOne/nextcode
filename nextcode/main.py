@@ -16,7 +16,7 @@ import typer
 from rich.console import Console
 
 from . import cache as _cache
-from .analysis import GOAL_MULTIPLIERS, TOPIC_WEIGHTS, WeaknessTopic, parse_user_profile, score_weaknesses
+from .analysis import GOAL_MULTIPLIERS, TOPIC_WEIGHTS, WeaknessTopic, augment_profile_from_solved, parse_user_profile, score_weaknesses
 from .api import (
     LeetCodeAPIError,
     ProfileNotFoundError,
@@ -163,6 +163,8 @@ def recommend(
     # 2. Parse & score weaknesses
     # ------------------------------------------------------------------
     profile = parse_user_profile(raw_user)
+    if solved_slugs:
+        augment_profile_from_solved(profile, solved_slugs)
 
     if profile.total_solved == 0:
         if not json_output:

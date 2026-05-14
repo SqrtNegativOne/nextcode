@@ -37,11 +37,15 @@ nextcode <username> --verbose         # show all weakness scores + candidate sco
 # Cache control
 nextcode <username> --no-cache        # bypass cache, fetch fresh data
 nextcode <username> --clear-history   # stop avoiding previously recommended problems
+
+# Authenticated mode — sees your full solved history (not just the last ~20)
+nextcode <username> --session <LEETCODE_SESSION>   # cookie stored; omit on future runs
+nextcode <username> --mark-solved two-sum          # manually mark a problem solved
 ```
 
 ## How it works
 
-Pulls your topic solve counts and recent submissions from LeetCode's public GraphQL API. No login or API key needed. Results are cached in `~/.nextcode/cache.json` (1-hour TTL) so repeat runs are instant.
+Pulls your topic solve counts and recent submissions from LeetCode's public GraphQL API. No login needed by default — but see [Authenticated mode](#cache-and-history) below for a more accurate solved list. Results are cached in `~/.nextcode/cache.json` (1-hour TTL) so repeat runs are instant.
 
 Each topic gets a **weakness score**:
 
@@ -72,7 +76,12 @@ Dynamic Programming, Graph, Tree, Binary Search, Backtracking, Sliding Window, T
 ## Cache and history
 
 - **Profile + recent submissions**: cached 1 hour in `~/.nextcode/cache.json`
-- **Accumulated solved slugs**: every run merges the latest submissions into a persistent set that grows over time — far more reliable than a single 20-item snapshot
+- **Accumulated solved slugs**: LeetCode's public API only returns ~20 recent submissions. Without auth, each run merges those into a persistent set that grows over time. With `--session`, the tool fetches your *complete* solved history in one shot and is accurate from the first run.
+- **Session cookie**: pass `--session <value>` once; it's stored in the cache and reused automatically on every subsequent run. To get the value:
+  1. Log in to [leetcode.com](https://leetcode.com) in your browser
+  2. Open DevTools (`F12`) → **Application** tab (Chrome/Edge) or **Storage** tab (Firefox)
+  3. Under **Cookies → https://leetcode.com**, find `LEETCODE_SESSION` and copy its value
+  4. Run `nextcode <username> --session <paste value here>` — the cookie is saved; you won't need to repeat this step
 - **Recommendation history**: recommended problems are remembered and deprioritised on future runs; reset with `--clear-history`
 
 ## JSON output
