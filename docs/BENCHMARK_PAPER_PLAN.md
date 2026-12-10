@@ -36,6 +36,15 @@ Collect directly from the official public Codeforces REST API (`codeforces.com/a
 3. **Packaging & Release:**
    - Release as compact Parquet files on HuggingFace Datasets + Zenodo DOI (`CC BY 4.0`) with a deterministic `download_and_build.py` script and a `pyKT`-compatible loader so any KT researcher can benchmark a new model in 3 lines of Python.
 
+### Leakage & Temporal Validity Audit (Pre-empting Reviewer #2)
+Because Codeforces computes `problem.rating` from contest standings (and user ratings from contest solves), naive setups risk subtle leakage. `CF-KT` closes all four vectors explicitly:
+1. **Never feed official `user_rating` to models:** Every model estimates skill strictly from the user's own past submission sequence; official ratings are used only for stratified cohort sampling (never as model inputs).
+2. **User-disjoint problem calibration (zero own-outcome leakage):** Refit/verify problem difficulty $d_p$ strictly on **disjoint non-benchmark contestants** so no test user's own contest outcome touches $d_p$ (and document exact correlation with Codeforces's published `problem.rating`).
+3. **Two evaluation tracks:**
+   - **Track A (Calibrated Item Bank):** Disjoint-calibrated $d_p$ is given (mirrors real adaptive practice over an existing problem bank like LeetCode + Zerotrac).
+   - **Track B (Strictly Online Joint Calibration):** Even $d_p$ is learned purely online from submissions strictly prior to timestamp $t$—zero future information of any kind.
+4. **Rating-drift control:** Evaluate within bounded eras (e.g. `2019–Oct 2022` pre-ChatGPT vs. `2023–2025`) so multi-year Codeforces rating inflation doesn't masquerade as skill drift.
+
 ---
 
 ## 3. Experimental Benchmark Matrix
