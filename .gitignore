@@ -5,3 +5,11 @@ __pycache__/
 *.swp
 .DS_Store
 bash.exe.stackdump
+.venv/
+.pytest_cache/
+frontend/node_modules/
+frontend/dist/
+*.db
+*.db-wal
+*.db-shm
+backend/benchmarks/data/
